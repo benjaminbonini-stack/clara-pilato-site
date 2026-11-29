@@ -10,8 +10,19 @@ Site WordPress hébergé chez o2switch.
 
 ## Mise en ligne
 
-Zipper le dossier du thème ou de l'extension, puis le téléverser dans WordPress
-(Apparence › Thèmes › Ajouter, ou Extensions › Ajouter › Téléverser).
+Automatique : chaque modification du thème ou de l'extension poussée sur `main`
+est envoyée sur o2switch par GitHub Actions (`.github/workflows/deploy-o2switch.yml`),
+en FTPS, avec un compte FTP limité au dossier `wp-content`. Seuls
+`wp-content/themes/clara-pilato/` et `wp-content/plugins/clara-reservation/` sont
+mis à jour sur le serveur. Le PHP est vérifié avant l'envoi.
+
+Le déploiement a besoin de trois secrets GitHub (Settings › Secrets and variables ›
+Actions) : `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. On peut aussi le relancer
+à la main depuis l'onglet Actions (« Mise en ligne o2switch » › Run workflow).
+
+Si besoin, la méthode manuelle reste possible : zipper le dossier du thème ou de
+l'extension, puis le téléverser dans WordPress (Apparence › Thèmes › Ajouter, ou
+Extensions › Ajouter › Téléverser).
 
 ## Secrets
 

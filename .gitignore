@@ -1,0 +1,9 @@
+# Ne jamais versionner de secrets
+.env
+*.env
+wp-config.php
+*.key
+*.pem
+# Archives générées
+*.zip
+.DS_Store

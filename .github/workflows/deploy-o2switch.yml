@@ -80,6 +80,21 @@ jobs:
           git ls-files -z wp-content | while IFS= read -r -d '' f; do
             touch -d "@$(git log -1 --format=%ct -- "$f")" "$f"
           done
+          # Le serveur FTP n'envoie pas le certificat intermédiaire : on le récupère
+          # (adresse indiquée dans le certificat du serveur) pour pouvoir vérifier
+          # la chaîne complète au lieu de désactiver la vérification.
+          CA="$RUNNER_TEMP/ca.pem"
+          cp /etc/ssl/certs/ca-certificates.crt "$CA"
+          echo | openssl s_client -connect "$FTP_SERVER:21" -starttls ftp -servername "$FTP_SERVER" 2>/dev/null \
+            | openssl x509 > "$RUNNER_TEMP/leaf.pem"
+          openssl x509 -in "$RUNNER_TEMP/leaf.pem" -noout -subject -issuer -ext subjectAltName || true
+          AIA=$(openssl x509 -in "$RUNNER_TEMP/leaf.pem" -noout -ext authorityInfoAccess 2>/dev/null \
+            | sed -n 's/.*CA Issuers - URI:\(http[^ ]*\).*/\1/p' | head -1)
+          if [ -n "$AIA" ]; then
+            curl -fsSL "$AIA" -o "$RUNNER_TEMP/inter.der"
+            openssl x509 -inform DER -in "$RUNNER_TEMP/inter.der" >> "$CA" 2>/dev/null \
+              || cat "$RUNNER_TEMP/inter.der" >> "$CA"
+          fi
           # Mot de passe passé par variable d'environnement (--env-password), jamais affiché.
           export LFTP_PASSWORD="$FTP_PASSWORD"
           M='mirror -R --verbose --only-newer --no-perms --exclude-glob .git* --exclude-glob .DS_Store --exclude-glob .ftp-deploy-sync-state.json'
@@ -88,6 +103,7 @@ jobs:
             set ftp:ssl-force true
             set ftp:ssl-protect-data true
             set ssl:verify-certificate true
+            set ssl:ca-file $CA
             set ssl:priority NORMAL:-VERS-TLS1.3
             set net:max-retries 3
             set net:reconnect-interval-base 5

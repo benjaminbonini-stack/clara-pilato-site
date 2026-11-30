@@ -12,7 +12,7 @@ Site WordPress hébergé chez o2switch.
 
 Automatique : chaque modification du thème ou de l'extension poussée sur `main`
 est envoyée sur o2switch par GitHub Actions (`.github/workflows/deploy-o2switch.yml`),
-en FTPS, avec un compte FTP limité au dossier `wp-content`. Seuls
+en FTPS (lftp, TLS 1.2), avec un compte FTP limité au dossier `wp-content`. Seuls
 `wp-content/themes/clara-pilato/` et `wp-content/plugins/clara-reservation/` sont
 mis à jour sur le serveur. Le PHP est vérifié avant l'envoi.
 

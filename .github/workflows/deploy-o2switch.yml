@@ -39,6 +39,8 @@ jobs:
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Vérifier que les accès FTP sont renseignés
         env:
@@ -60,32 +62,39 @@ jobs:
           find wp-content/themes/clara-pilato wp-content/plugins/clara-reservation \
             -name '*.php' -print0 | xargs -0 -n1 php -l
 
-      - name: Envoyer le thème
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./wp-content/themes/clara-pilato/
-          server-dir: ./themes/clara-pilato/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.DS_Store
+      - name: Installer lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
-      - name: Envoyer l'extension de réservation
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./wp-content/plugins/clara-reservation/
-          server-dir: ./plugins/clara-reservation/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.DS_Store
+      # lftp en FTPS explicite, certificat vérifié. TLS 1.3 est désactivé car le
+      # serveur FTP d'o2switch coupe les transferts en TLS 1.3 (erreurs
+      # ECONNRESET / session ticket). Les fichiers sont comparés par taille et
+      # date : seuls les fichiers modifiés depuis le dernier envoi partent.
+      # Aucun fichier n'est supprimé sur le serveur.
+      - name: Envoyer le thème et l'extension
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          # Dates des fichiers = date de leur dernier commit, pour n'envoyer que le modifié.
+          git ls-files -z wp-content | while IFS= read -r -d '' f; do
+            touch -d "@$(git log -1 --format=%ct -- "$f")" "$f"
+          done
+          # Identifiants dans ~/.netrc (lu par lftp), jamais affichés.
+          umask 077
+          printf 'machine %s login %s password %s\n' "$FTP_SERVER" "$FTP_USERNAME" "$FTP_PASSWORD" > ~/.netrc
+          M='mirror -R --verbose --only-newer --no-perms --exclude-glob .git* --exclude-glob .DS_Store --exclude-glob .ftp-deploy-sync-state.json'
+          lftp -c "
+            set cmd:fail-exit true
+            set ftp:ssl-force true
+            set ftp:ssl-protect-data true
+            set ssl:verify-certificate true
+            set ssl:priority NORMAL:-VERS-TLS1.3
+            set net:max-retries 3
+            set net:reconnect-interval-base 5
+            set net:timeout 30
+            open ftp://$FTP_SERVER
+            $M wp-content/themes/clara-pilato themes/clara-pilato
+            $M wp-content/plugins/clara-reservation plugins/clara-reservation
+          "
+          rm -f ~/.netrc

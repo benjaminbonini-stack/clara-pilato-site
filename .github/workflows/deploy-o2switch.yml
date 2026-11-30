@@ -9,7 +9,7 @@
 # WordPress, photos de la médiathèque) n'est envoyé ni modifié.
 #
 # Secrets à créer dans GitHub (Settings › Secrets and variables › Actions) :
-#   FTP_SERVER    ex. ftp.clarapilato-yoga.fr
+#   FTP_SERVER    (vérifié présent ; l'envoi utilise pelle.o2switch.net, voir plus bas)
 #   FTP_USERNAME  le compte FTP o2switch dédié, limité au dossier wp-content
 #   FTP_PASSWORD  son mot de passe
 
@@ -72,7 +72,9 @@ jobs:
       # Aucun fichier n'est supprimé sur le serveur.
       - name: Envoyer le thème et l'extension
         env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          # Nom du serveur o2switch : c'est lui que couvre le certificat FTP
+          # (le domaine du site ne correspond pas au certificat).
+          FTP_SERVER: pelle.o2switch.net
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Réservations clara pilato
  * Description: Réservation des cours de clara pilato. Les cours sont lus dans un agenda Google public dédié ; les réservations sont enregistrées dans WordPress, avec un e-mail à clara et à l'élève. Les cours donnés au studio tempo sont affichés sans réservation.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Text Domain: clara-reservation
@@ -248,7 +248,7 @@ final class Clara_Reservation {
 		return $best;
 	}
 
-	private static function date_an( $ymd ) { return self::date_fr( $ymd ) . ' ' . substr( (string) $ymd, 0, 4 ); }
+	public static function date_an( $ymd ) { return self::date_fr( $ymd ) . ' ' . substr( (string) $ymd, 0, 4 ); }
 
 	private static function duree() { $n = (int) self::opt( 'carte_mois' ); return 0 === $n % 12 ? ( $n / 12 ) . ' an' . ( $n > 12 ? 's' : '' ) : $n . ' mois'; }
 
@@ -676,7 +676,7 @@ final class Clara_Reservation {
 	private static function cap( $t ) { $t = (string) $t; return mb_strtoupper( mb_substr( $t, 0, 1 ) ) . mb_substr( $t, 1 ); }
 
 	/* e-mail aux couleurs du site : fond blanc cassé, encre, Cormorant Garamond (Georgia si la police n'est pas chargée) */
-	private static function mail_html( $hello, $lead, $rows, $after, $top = '' ) {
+	public static function mail_html( $hello, $lead, $rows, $after, $top = '', $foot = '' ) {
 		$f = "font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;color:#24201D";
 		$r = '';
 		foreach ( $rows as $x ) {
@@ -692,15 +692,15 @@ final class Clara_Reservation {
 			. '<p style="margin:0 0 14px">' . $hello . '</p>'
 			. $top
 			. '<p style="margin:0 0 24px;font-size:19px;line-height:1.35">' . esc_html( $lead ) . '</p>'
-			. '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;border-top:1px solid #E4DED6;border-bottom:1px solid #E4DED6;width:100%"><tr><td style="padding:10px 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0">' . $r . '</table></td></tr></table>'
+			. ( '' !== $r ? '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;border-top:1px solid #E4DED6;border-bottom:1px solid #E4DED6;width:100%"><tr><td style="padding:10px 0"><table role="presentation" cellpadding="0" cellspacing="0" border="0">' . $r . '</table></td></tr></table>' : '' )
 			. $after
 			. '<p style="margin:24px 0 0">À bientôt,<br>Clara</p>'
 			. '</td></tr>'
-			. '<tr><td style="' . $f . ';font-size:16px;line-height:1.35;padding:40px 0 0"><a href="' . esc_url( $home ) . '" style="color:#24201D;text-decoration:none">clarapilato-yoga.fr</a></td></tr>'
+			. '<tr><td style="' . $f . ';font-size:16px;line-height:1.35;padding:40px 0 0"><a href="' . esc_url( $home ) . '" style="color:#24201D;text-decoration:none">clarapilato-yoga.fr</a>' . $foot . '</td></tr>'
 			. '</table></td></tr></table></body></html>';
 	}
 
-	private static function send_pretty( $to, $subject, $html, $text, $extra = array() ) {
+	public static function send_pretty( $to, $subject, $html, $text, $extra = array() ) {
 		$alt = function ( $m ) use ( $text ) { $m->AltBody = $text; };
 		add_action( 'phpmailer_init', $alt );
 		$h = array( 'Content-Type: text/html; charset=UTF-8', 'From: Clara Pilato <' . self::opt( 'email' ) . '>' );
@@ -790,4 +790,5 @@ final class Clara_Reservation {
 }
 
 Clara_Reservation::init();
+require_once __DIR__ . '/eleves.php';
 register_deactivation_hook( __FILE__, function () { wp_clear_scheduled_hook( 'clara_cartes_rappels' ); } );

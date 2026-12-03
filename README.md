@@ -4,8 +4,8 @@ Site WordPress hébergé chez o2switch.
 
 ## Contenu
 
-- `wp-content/themes/clara-pilato/` : le thème du site (v1.2.0).
-- `wp-content/plugins/clara-reservation/` : l'extension de réservation (v1.3.0) : agenda Google des cours, réservations, paiement Stripe, cartes 10 cours, rappels par e-mail.
+- `wp-content/themes/clara-pilato/` : le thème du site (v1.2.1).
+- `wp-content/plugins/clara-reservation/` : l'extension de réservation (v1.4.0) : agenda Google des cours, réservations, paiement Stripe, cartes 10 cours, rappels par e-mail, fichier des élèves mis à jour chaque nuit et relances des élèves qui ne viennent plus (Réservations › Élèves et Réservations › Relances).
 - `maquette/clara-pilato-site.html` : la maquette HTML d'origine.
 
 ## Mise en ligne

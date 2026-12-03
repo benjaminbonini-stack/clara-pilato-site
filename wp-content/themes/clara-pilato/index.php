@@ -562,6 +562,7 @@ html,body,button,select,option,label{text-transform:lowercase}
         <label class="field"><span>téléphone</span><input id="bkTel" name="tel" type="tel" autocomplete="tel" required></label>
         <label class="field"><span>e-mail</span><input id="bkMail" name="mail" type="email" autocomplete="email" required></label>
         <input class="hp" name="zx_cr" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="pay-hint">vos coordonnées servent à gérer votre réservation. clara peut aussi vous écrire de temps en temps pour vous inviter à revenir aux cours ; chaque e-mail permet de ne plus en recevoir. <a href="<?php echo esc_url( home_url( '/confidentialite/' ) ); ?>">confidentialité</a></p>
         <button type="submit" class="send">réserver</button>
         <p class="recap" id="recap" aria-live="polite"></p>
       </div>
